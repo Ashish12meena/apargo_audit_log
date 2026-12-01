@@ -66,6 +66,14 @@ public final class AuditDefaults {
     public static final int QUERY_MAX_PAGE_SIZE = 100;
     public static final int QUERY_MAX_STATS_BUCKETS = 1000;
 
+    // activity feed: events worth showing on the dashboard; never MESSAGE_*, CONVERSATION_* or API_REQUEST_FAILED
+    public static final List<String> ACTIVITY_EVENT_TYPES = List.of(
+            "CAMPAIGN_LAUNCHED", "CAMPAIGN_STARTED", "CAMPAIGN_COMPLETED", "CAMPAIGN_CANCELLED", "CAMPAIGN_PAUSED",
+            "TEMPLATE_APPROVED", "TEMPLATE_REJECTED", "TEMPLATE_PAUSED", "TEMPLATE_DISABLED",
+            "CONTACT_IMPORT_PROCESSED", "CONTACT_EXPORT_GENERATED",
+            "PHONE_NUMBER_CREATED", "WABA_ACCOUNT_STATUS_CHANGED",
+            "TEAM_MEMBER_ADDED", "MESSAGING_SETTINGS_UPDATED");
+
     // archiver
     public static final String ARCHIVER_CRON = "0 15 * * * *";
     public static final int ARCHIVER_BATCH_SIZE = 5000;

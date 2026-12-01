@@ -40,6 +40,8 @@
     { "name": "org_time", "key": { "orgId": 1, "occurredAt": -1, "_id": -1 } },
     { "name": "org_project_time", "key": { "orgId": 1, "projectId": 1, "occurredAt": -1, "_id": -1 },
       "partialFilterExpression": { "projectId": { "$exists": true } } },
+    { "name": "org_project_type_time", "key": { "orgId": 1, "projectId": 1, "eventType": 1, "occurredAt": -1, "_id": -1 },
+      "partialFilterExpression": { "projectId": { "$exists": true } } },
     { "name": "org_entity_time", "key": { "orgId": 1, "entity.type": 1, "entity.id": 1, "occurredAt": -1, "_id": -1 },
       "partialFilterExpression": { "entity.id": { "$exists": true } } },
     { "name": "org_actor_time", "key": { "orgId": 1, "actor.id": 1, "occurredAt": -1, "_id": -1 } },

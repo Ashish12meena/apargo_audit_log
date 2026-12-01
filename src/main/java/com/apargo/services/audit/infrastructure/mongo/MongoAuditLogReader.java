@@ -12,7 +12,9 @@ import org.bson.conversions.Bson;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
+import com.apargo.platform.contract.audit.AuditEventStatus;
 import com.apargo.services.audit.application.port.out.AuditLogReader;
+import com.apargo.services.audit.application.query.ActivityQuery;
 import com.apargo.services.audit.application.query.AuditLogFilter;
 import com.apargo.services.audit.application.query.PageCursor;
 import com.apargo.services.audit.application.query.Slice;
@@ -69,6 +71,31 @@ public class MongoAuditLogReader implements AuditLogReader {
         }
 
         List<Document> documents = MongoErrorClassifier.read("audit log search", () -> collection
+                .find(Filters.and(conditions))
+                .sort(KeysetQuerySupport.NEWEST_FIRST)
+                .limit(limit + 1)
+                .maxTime(maxTimeMs, TimeUnit.MILLISECONDS)
+                .into(new ArrayList<>()));
+
+        boolean hasMore = documents.size() > limit;
+        List<AuditLog> items = documents.stream().limit(limit).map(mapper::toAuditLog).toList();
+        return new Slice<>(items, hasMore);
+    }
+
+    @Override
+    public Slice<AuditLog> recentActivity(ActivityQuery query, PageCursor after, int limit) {
+        List<Bson> conditions = new ArrayList<>();
+        conditions.add(Filters.eq(MongoFields.ORG_ID, query.orgId()));
+        conditions.add(Filters.eq(MongoFields.PROJECT_ID, query.projectId()));
+        conditions.add(Filters.in(MongoFields.EVENT_TYPE, query.eventTypes()));
+        conditions.add(Filters.eq(MongoFields.STATUS, AuditEventStatus.SUCCESS.name()));
+        conditions.add(KeysetQuerySupport.timeRange(query.from(), query.to()));
+        if (after != null) {
+            conditions.add(KeysetQuerySupport.after(after));
+        }
+
+        // org_project_type_time: one short index range per event type, merged in occurredAt order.
+        List<Document> documents = MongoErrorClassifier.read("audit activity feed", () -> collection
                 .find(Filters.and(conditions))
                 .sort(KeysetQuerySupport.NEWEST_FIRST)
                 .limit(limit + 1)

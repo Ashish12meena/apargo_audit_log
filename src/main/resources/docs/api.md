@@ -80,6 +80,35 @@ One audit log of the caller's organization (and project, if `X-Project-Id` is se
 `data`: `{ from, to, groupBy, bucket, totalEvents, truncated, results: [ { dimensions, period, count } ] }`,
 sorted by count desc; at most 1000 groups (`truncated: true` when more existed).
 
+### `GET /api/v1/audit-logs/activity`
+
+Dashboard Recent Activity feed of one project. **`X-Project-Id` is required** (400 without it).
+
+| Parameter | Notes |
+|---|---|
+| `size` | 1–100, default 20 (the dashboard sends 5) |
+| `cursor` | `nextCursor` of the previous page |
+
+- Only event types in the allow-list `audit.activity.event-types` (`AUDIT_ACTIVITY_EVENT_TYPES`), and only
+  `status = SUCCESS`. Never `MESSAGE_*`, `CONVERSATION_*` or `API_REQUEST_FAILED`.
+- Looks back `query.max-range` (31 days); no `from` / `to`.
+- `title` is built on the server from `eventType` and `entity.name`; show it as it is.
+- Never returns `ip`, `userAgent`, `changes`, `metadata` or `actor.impersonatorId`.
+- Served by index `org_project_type_time`. Events arrive through Kafka, so they show a few seconds late.
+
+```json
+"data": {
+  "items": [ {
+    "eventId": "0192f1a2-7c3e-7001-9f00-000000000001", "eventType": "CAMPAIGN_COMPLETED", "module": "CAMPAIGN",
+    "title": "Campaign \"Diwali Sale\" completed",
+    "entity": { "type": "CAMPAIGN", "id": "c-1", "name": "Diwali Sale" },
+    "actor": { "type": "USER", "id": "529" },
+    "occurredAt": "2026-12-01T09:59:00Z"
+  } ],
+  "pagination": { "size": 5, "nextCursor": "djE6MTc1ODc4…", "hasNext": true }
+}
+```
+
 ### `GET /api/v1/access-logs`, `GET /api/v1/access-logs/{eventId}`
 
 Filters: `eventType`, `status`, `actorId`, `traceId`, `from`, `to`, `size`, `cursor`.

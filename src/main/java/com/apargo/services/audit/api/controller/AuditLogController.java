@@ -10,10 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.apargo.services.audit.api.context.RequestContext;
 import com.apargo.services.audit.api.mapper.ApiViewMapper;
+import com.apargo.services.audit.api.request.ActivityParams;
 import com.apargo.services.audit.api.request.AuditLogSearchParams;
 import com.apargo.services.audit.api.request.AuditStatsParams;
+import com.apargo.services.audit.api.response.ActivityItemView;
 import com.apargo.services.audit.api.response.AuditLogView;
 import com.apargo.services.audit.api.response.AuditStatsView;
+import com.apargo.services.audit.application.query.ActivityFeedService;
 import com.apargo.services.audit.application.query.AuditLogQueryService;
 import com.apargo.services.audit.application.query.AuditStatsService;
 import com.apargo.services.audit.common.constant.ApiPaths;
@@ -35,10 +38,13 @@ public class AuditLogController {
 
     private final AuditLogQueryService queryService;
     private final AuditStatsService statsService;
+    private final ActivityFeedService activityService;
 
-    public AuditLogController(AuditLogQueryService queryService, AuditStatsService statsService) {
+    public AuditLogController(AuditLogQueryService queryService, AuditStatsService statsService,
+                              ActivityFeedService activityService) {
         this.queryService = queryService;
         this.statsService = statsService;
+        this.activityService = activityService;
     }
 
     @GetMapping
@@ -55,6 +61,16 @@ public class AuditLogController {
         var result = statsService.stats(context.orgId(), context.projectId(), params.from(), params.to(),
                 params.groupBy(), params.bucket());
         return ApiResponse.ok(ApiViewMapper.toView(result), "Audit stats fetched successfully");
+    }
+
+    @GetMapping(ApiPaths.ACTIVITY)
+    @Operation(summary = "Recent activity of the project (dashboard feed, newest first)",
+            description = "Allow-listed, successful events only, with a server-built title. Requires X-Project-Id. "
+                    + "Never returns ip, userAgent, changes or metadata.")
+    public ApiResponse<CursorPage<ActivityItemView>> activity(RequestContext context,
+            @ParameterObject ActivityParams params) {
+        var result = activityService.recent(context.orgId(), context.projectId(), params.cursor(), params.size());
+        return ApiResponse.ok(ApiViewMapper.toActivityPage(result), "Recent activity fetched successfully");
     }
 
     @GetMapping(ApiPaths.BY_EVENT_ID)

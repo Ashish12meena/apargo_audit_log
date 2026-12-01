@@ -37,6 +37,7 @@ public record AuditProperties(
         @Valid Mongo mongo,
         @Valid Retention retention,
         @Valid Query query,
+        @Valid Activity activity,
         @Valid Archiver archiver,
         @Valid Security security) {
 
@@ -51,13 +52,14 @@ public record AuditProperties(
         mongo = value(mongo, new Mongo(null, null, null, null, null, null, null, null, null, null));
         retention = value(retention, new Retention(null, null));
         query = value(query, new Query(null, null, null, null, null));
+        activity = value(activity, new Activity(null));
         archiver = value(archiver, new Archiver(null, null, null, null, null, null));
         security = value(security, new Security(null, null, null));
     }
 
     /** All defaults, as if no {@code audit.*} key were configured. */
     public static AuditProperties defaults() {
-        return new AuditProperties(null, null, null, null, null, null, null, null, null);
+        return new AuditProperties(null, null, null, null, null, null, null, null, null, null);
     }
 
     /** Which parts of the service this instance runs. */
@@ -202,6 +204,24 @@ public record AuditProperties(
             defaultPageSize = value(defaultPageSize, QUERY_DEFAULT_PAGE_SIZE);
             maxPageSize = value(maxPageSize, QUERY_MAX_PAGE_SIZE);
             maxStatsBuckets = value(maxStatsBuckets, QUERY_MAX_STATS_BUCKETS);
+        }
+    }
+
+    /**
+     * The dashboard activity feed. {@code eventTypes} is the allow-list: only these event types are
+     * shown (comma-separated in {@code AUDIT_ACTIVITY_EVENT_TYPES}).
+     */
+    public record Activity(@NotEmpty List<String> eventTypes) {
+
+        public Activity {
+            List<String> cleaned = eventTypes == null ? List.of() : eventTypes.stream()
+                    .filter(t -> t != null && !t.isBlank()).map(String::trim).distinct().toList();
+            eventTypes = cleaned.isEmpty() ? ACTIVITY_EVENT_TYPES : cleaned;
+            for (String type : eventTypes) {
+                if (!type.matches("[A-Z][A-Z0-9]*(_[A-Z0-9]+)+")) {
+                    throw new IllegalArgumentException("audit.activity.event-types: " + type + " is not UPPER_SNAKE_CASE");
+                }
+            }
         }
     }
 

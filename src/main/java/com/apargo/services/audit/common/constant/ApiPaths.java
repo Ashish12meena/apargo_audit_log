@@ -13,6 +13,7 @@ public final class ApiPaths {
 
     public static final String BY_EVENT_ID = "/{eventId}";
     public static final String STATS = "/stats";
+    public static final String ACTIVITY = "/activity";
     public static final String BY_TRACE_ID = "/trace/{traceId}";
 
     private ApiPaths() {

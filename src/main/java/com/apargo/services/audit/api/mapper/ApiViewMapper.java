@@ -1,8 +1,10 @@
 package com.apargo.services.audit.api.mapper;
 
 import com.apargo.services.audit.api.response.AccessLogView;
+import com.apargo.services.audit.api.response.ActivityItemView;
 import com.apargo.services.audit.api.response.AuditLogView;
 import com.apargo.services.audit.api.response.AuditStatsView;
+import com.apargo.services.audit.application.query.ActivityEntry;
 import com.apargo.services.audit.application.query.CursorResult;
 import com.apargo.services.audit.application.query.StatsResult;
 import com.apargo.services.audit.common.response.CursorPage;
@@ -35,6 +37,16 @@ public final class ApiViewMapper {
     }
 
     public static CursorPage<AccessLogView> toAccessPage(CursorResult<AccessLog> result) {
+        return CursorPage.of(result.items().stream().map(ApiViewMapper::toView).toList(), result.size(),
+                result.nextCursor());
+    }
+
+    public static ActivityItemView toView(ActivityEntry entry) {
+        return new ActivityItemView(entry.eventId(), entry.eventType(), entry.module(), entry.title(),
+                entry.entity(), entry.actor(), entry.occurredAt());
+    }
+
+    public static CursorPage<ActivityItemView> toActivityPage(CursorResult<ActivityEntry> result) {
         return CursorPage.of(result.items().stream().map(ApiViewMapper::toView).toList(), result.size(),
                 result.nextCursor());
     }

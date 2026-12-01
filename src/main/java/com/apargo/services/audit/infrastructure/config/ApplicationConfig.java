@@ -25,6 +25,7 @@ import com.apargo.services.audit.application.port.out.AuditMetrics;
 import com.apargo.services.audit.application.port.out.DeadLetterPublisher;
 import com.apargo.services.audit.application.port.out.LogWriter;
 import com.apargo.services.audit.application.query.AccessLogQueryService;
+import com.apargo.services.audit.application.query.ActivityFeedService;
 import com.apargo.services.audit.application.query.AuditLogQueryService;
 import com.apargo.services.audit.application.query.AuditStatsService;
 import com.apargo.services.audit.application.query.QuerySettings;
@@ -113,6 +114,13 @@ public class ApplicationConfig {
     @ConditionalOnProperty(prefix = ROLES, name = "api", havingValue = "true", matchIfMissing = true)
     public AuditStatsService auditStatsService(AuditLogReader reader, QuerySettings settings, Clock clock) {
         return new AuditStatsService(reader, settings, clock);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = ROLES, name = "api", havingValue = "true", matchIfMissing = true)
+    public ActivityFeedService activityFeedService(AuditLogReader reader, QuerySettings settings, Clock clock,
+                                                   AuditProperties properties) {
+        return new ActivityFeedService(reader, settings, clock, properties.activity().eventTypes());
     }
 
     // ---- archiving -----------------------------------------------------------------------------

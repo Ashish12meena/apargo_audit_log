@@ -60,6 +60,7 @@ CREATE TABLE audit_logs (
     PRIMARY KEY (eventId),
     KEY org_time          (orgId, occurredAt DESC, eventId DESC),
     KEY org_project_time  (orgId, projectId, occurredAt DESC, eventId DESC)            COMMENT 'Mongo: partial, projectId exists',
+    KEY org_project_type_time (orgId, projectId, eventType, occurredAt DESC, eventId DESC) COMMENT 'Mongo: partial, projectId exists; activity feed',
     KEY org_entity_time   (orgId, entityType, entityId, occurredAt DESC, eventId DESC) COMMENT 'Mongo: partial, entity.id exists',
     KEY org_actor_time    (orgId, actorId, occurredAt DESC, eventId DESC),
     KEY org_module_time   (orgId, module, occurredAt DESC, eventId DESC),

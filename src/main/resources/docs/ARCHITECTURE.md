@@ -80,7 +80,7 @@ indexes), applied at startup by `MongoSchemaInitializer` or by `scripts/apply-mo
 }
 ```
 
-Indexes: `org_time`, `org_project_time`, `org_entity_time`, `org_actor_time`, `org_module_time`,
+Indexes: `org_time`, `org_project_time`, `org_project_type_time` (activity feed), `org_entity_time`, `org_actor_time`, `org_module_time`,
 `org_failures_time` (partial: FAILURE), `trace`, `archive_scan`. Timeline indexes end in
 `occurredAt:-1, _id:-1`, the keyset-pagination sort.
 
