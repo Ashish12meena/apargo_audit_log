@@ -5,7 +5,8 @@
 
 spring:
   application:
-    name: ${SPRING_APPLICATION_NAME:audit-service}
+    # Fixed, not read from the environment: it is the Eureka ID other services call (doc 106 §D.2).
+    name: audit-service
   # Platform configuration standard (docs/configuration): shared infrastructure addresses come from
   # ../platform.env, this service's own settings and secrets from ./.env (the later import wins).
   # Real environment variables override both; every ${VAR:default} below still has its default.
