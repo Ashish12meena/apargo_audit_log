@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
+import com.apargo.platform.contract.audit.AuditChangeDto;
 import com.apargo.platform.contract.audit.AuditEventDto;
 import com.apargo.platform.contract.audit.AuditEventValidator;
 import com.apargo.services.audit.common.enums.DeadLetterReason;
@@ -55,10 +56,28 @@ public final class AuditEventRules {
         }
         if (event.changes().size() > MAX_CHANGES) {
             problems.add("changes has more than " + MAX_CHANGES + " entries");
+        } else {
+            checkChanges(event.changes(), problems);
+        }
+        StorableRules.checkValue("metadata", event.metadata(), problems);
+        if (event.error() != null) {
+            StorableRules.checkValue("error.details", event.error().details(), problems);
         }
         if (!problems.isEmpty()) {
             return ValidationResult.rejected(DeadLetterReason.VALIDATION, problems);
         }
         return ValidationResult.accepted(AuditEventValidator.validate(event));
+    }
+
+    private static void checkChanges(List<AuditChangeDto> changes, List<String> problems) {
+        for (int i = 0; i < changes.size(); i++) {
+            AuditChangeDto change = changes.get(i);
+            if (change == null) {
+                problems.add("changes[" + i + "] is null");
+                continue;
+            }
+            StorableRules.checkValue("changes[" + i + "].oldValue", change.oldValue(), problems);
+            StorableRules.checkValue("changes[" + i + "].newValue", change.newValue(), problems);
+        }
     }
 }

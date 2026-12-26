@@ -41,11 +41,12 @@ Kafka poll (≤ max.poll.records, or fetch.min.bytes / fetch.max.wait)
 | Bad JSON, unknown enum value, blocking rule failed, wrong env, unsupported version, oversized | DLQ with reason; batch continues |
 | MongoDB refuses one document (validation, size) | that record → DLQ `DB_REJECTED` |
 | MongoDB / DLQ unavailable, write-concern error | exception → whole batch retried in memory with exponential back-off, no attempt limit, consumer paused but polling |
-| 5 consecutive failed batches | circuit opens: batches fail fast (no store calls) for `open-duration`, then one trial |
+| 5 consecutive failed batches | circuit opens: batches fail fast (no store calls) for `open-duration`, then the store is tried again. Refused batches do not count as failures |
 
 **Blocking rules** (DLQ): `eventId` UUIDv7, `schemaVersion` supported, `environment` equal to ours,
 `sourceService`, `eventType` / `module` format, `status`, `orgId ≥ 0`, `actor.type`, `occurredAt`
-(≤ 24 h in the future), ≤ 100 changes. Every other finding of the contract's `AuditEventValidator`
+(≤ 24 h in the future), ≤ 100 changes, and content MongoDB cannot store: a null character in a free-form
+key, more than 90 nested levels, a null `changes` entry, a date out of range. Every other finding of the contract's `AuditEventValidator`
 is **reported** (warning + `audit.ingest.contract.violations`) and the event is stored anyway.
 
 **Backpressure**: Kafka is the buffer. A thread polls again only after its batch is stored, so
@@ -107,6 +108,7 @@ Indexes: `org_time`, `org_project_time`, `org_project_type_time` (activity feed)
 
 Two `MongoClient`s with separate pools: **write** (primary, `w:majority, j:true`, write timeout,
 retryable writes) and **read** (`secondaryPreferred`, max staleness 90 s). Every read sets `maxTimeMS`.
+Both give up after 5 s (`server-selection-timeout`) when no server is reachable.
 
 ## 5. Retention and cold storage
 

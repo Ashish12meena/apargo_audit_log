@@ -19,7 +19,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 /**
  * Stops every listener thread from hammering a store that is down. After
  * {@code failure-threshold} consecutive failed batches the circuit opens: batches fail fast
- * (no store call) until {@code open-duration} has passed, then one trial batch runs. The error
+ * (no store call) until {@code open-duration} has passed, then the store is tried again. The error
  * handler keeps retrying with back-off throughout, so nothing is skipped or dead-lettered.
  */
 @Component

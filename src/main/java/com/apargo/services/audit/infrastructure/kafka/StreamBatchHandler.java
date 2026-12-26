@@ -32,14 +32,22 @@ public class StreamBatchHandler {
     public void handle(LogStream stream, List<ConsumerRecord<String, byte[]>> records) {
         MDC.put(LogKeys.STREAM, stream.tag());
         try {
+            // Outside ingest()'s catch: a refused batch never reached the store, so it is not a failure.
+            // Counting it would restart the wait on every refusal and could hold the circuit open for ever.
             circuitBreaker.beforeBatch();
+            ingest(stream, records);
+        } finally {
+            MDC.remove(LogKeys.STREAM);
+        }
+    }
+
+    private void ingest(LogStream stream, List<ConsumerRecord<String, byte[]>> records) {
+        try {
             ingestService.ingest(stream, InboundEventAdapter.toEvents(records));
             circuitBreaker.onSuccess();
         } catch (TransientFailureException e) {
             circuitBreaker.onFailure(e);
             throw e;
-        } finally {
-            MDC.remove(LogKeys.STREAM);
         }
     }
 }

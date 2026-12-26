@@ -42,6 +42,7 @@ public final class AccessEventRules {
         if (event.actor() == null || !EventFieldRules.matches(EventFieldRules.UPPER_SNAKE, event.actor().type())) {
             problems.add("actor.type is required, upper snake case");
         }
+        StorableRules.checkValue("metadata", event.metadata(), problems);
         if (!problems.isEmpty()) {
             return ValidationResult.rejected(DeadLetterReason.VALIDATION, problems);
         }

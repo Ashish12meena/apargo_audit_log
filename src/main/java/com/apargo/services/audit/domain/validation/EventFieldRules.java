@@ -60,6 +60,7 @@ final class EventFieldRules {
         } else if (occurredAt.isAfter(now.plus(policy.maxFutureSkew()))) {
             problems.add("occurredAt is more than " + policy.maxFutureSkew() + " in the future");
         }
+        StorableRules.checkInstant("occurredAt", occurredAt, problems);
         return problems;
     }
 
