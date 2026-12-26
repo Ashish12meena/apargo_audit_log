@@ -58,7 +58,7 @@ cooperative-sticky assignment; listener threads across instances ≤ partitions.
 ## 4. MongoDB
 
 Database `audit`. Collections are defined once in `src/main/resources/db/mongo/*.json` (validator +
-indexes), applied at startup by `MongoSchemaInitializer` or by `scripts/apply-mongo-schema.js`.
+indexes), applied at startup by `MongoSchemaInitializer`.
 `src/main/resources/db/audit_schema.sql` describes the same collections as MySQL tables
 (nested fields flattened) for documentation, reporting exports and analysis.
 

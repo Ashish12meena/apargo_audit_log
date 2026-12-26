@@ -35,12 +35,11 @@
 13. `domain` and `application` stay free of Spring, Kafka and MongoDB types; wire them in
     `ApplicationConfig`. Adapters implement `application.port.out` interfaces.
 14. No hard-coded names or tunables: constants in `common.constant`, settings in `AuditProperties`.
-    Every setting has a default, defined once in `AuditDefaults` and repeated in `application.yml`
-    as `${ENV_VAR:default}`; annotation placeholders use `AuditDefaults.Placeholders`. A new setting
-    needs all three plus a line in `AuditPropertiesDefaultsTest` if it is not covered by equality.
+    Every setting has a default in `application.yml` as `${ENV_VAR:default}` and the same one in
+    `AuditDefaults`; annotation placeholders use `AuditDefaults.Placeholders`. No test compares them,
+    so change them together. A new setting also needs a line in `.env.example`.
     No empty defaults. Secrets get a placeholder default that must be overridden per environment;
     startup logs `audit_config_warning` outside development while a default secret is in use.
 15. Logs are key=value with a stable event name (`ingest_dead_lettered stream=… reason=…`); MDC
     carries `requestId`, `traceId`, `orgId`, `stream`.
-16. Tests: domain and application logic with plain JUnit; web layer with standalone MockMvc; the
-    pipeline with Testcontainers (`-Pit`).
+16. Tests: domain and application logic with plain JUnit; web layer with standalone MockMvc.

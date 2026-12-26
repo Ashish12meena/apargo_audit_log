@@ -2,7 +2,7 @@
 
 Follows the platform API standard: response wrapper, `X-Request-Id`, error codes, UTC ISO-8601.
 
-**Exception stated per the standard (§5):** list endpoints use **cursor pagination** (event logs are
+**One difference from other services:** list endpoints use **cursor pagination** (event logs are
 large and live), never page numbers or totals. Health and metrics endpoints (`/actuator/**`) are not
 wrapped.
 
@@ -11,7 +11,7 @@ wrapped.
 | Header | Public `/api/v1/**` | Internal `/internal/v1/**` |
 |---|---|---|
 | `X-Org-Id` | **required**, positive | optional; `0` = platform-level data |
-| `X-Project-Id` | optional; restricts results to that project | optional |
+| `X-Project-Id` | optional; restricts audit logs to that project. Access logs have no project and ignore it | same |
 | `X-User-Id` | optional (logging) | optional |
 | `X-Request-Id` | optional; generated if missing; always echoed | same |
 | `X-Internal-Api-Key`, `X-Internal-Caller` | – | **required** |
@@ -78,7 +78,8 @@ One audit log of the caller's organization (and project, if `X-Project-Id` is se
 | `from`, `to` | as above |
 
 `data`: `{ from, to, groupBy, bucket, totalEvents, truncated, results: [ { dimensions, period, count } ] }`,
-sorted by count desc; at most 1000 groups (`truncated: true` when more existed).
+sorted by count desc; at most 1000 groups (`truncated: true` when more existed; `totalEvents` then
+counts only the groups returned).
 
 ### `GET /api/v1/audit-logs/activity`
 
@@ -119,7 +120,7 @@ Filters: `eventType`, `status`, `actorId`, `traceId`, `from`, `to`, `size`, `cur
 | Endpoint | Notes |
 |---|---|
 | `GET /internal/v1/audit-logs` | same filters; without `X-Org-Id` a `traceId` is required |
-| `GET /internal/v1/audit-logs/trace/{traceId}` | every event of one trace, across services |
+| `GET /internal/v1/audit-logs/trace/{traceId}` | events of one trace, across services; like every search, the last 7 days unless `from` / `to` are sent |
 | `GET /internal/v1/audit-logs/{eventId}` | any organization unless `X-Org-Id` is sent |
 | `GET /internal/v1/access-logs` | without `X-Org-Id` a `traceId` or `actorId` is required |
 | `GET /internal/v1/access-logs/{eventId}` | any organization unless `X-Org-Id` is sent |

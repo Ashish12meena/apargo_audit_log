@@ -8,7 +8,7 @@ Read this first. It records the current state and the decisions already made.
   collection). The old collection is dev data and is not migrated.
 - Done: audit and access ingestion from Kafka, DLQ, circuit breaker, MongoDB schema/indexes,
   read APIs (public + internal), stats, archiver skeleton with `NONE` / `LOCAL` stores, health,
-  metrics, unit tests, Testcontainers pipeline test.
+  metrics. Tests cover the activity feed and the Eureka login only.
 - Not done (by decision): cold-storage target (S3/MinIO or Atlas Online Archive), DLQ replay tool,
   daily stats rollups, `activity_events`.
 
@@ -32,15 +32,13 @@ Read this first. It records the current state and the decisions already made.
 ## Open items
 
 - Choose the cold-storage target and total retention, then add its `ArchiveStore`.
-- Confirm which topic name template-service uses in production (`platform.audit.events` is the
-  contract default).
 - Propose `AccessEventValidator` and a published contract jar to the platform owners.
 
 ## Change log
 
 - 1.0.0 — first release of the redesigned service.
 - 1.0.1 — every setting has a default: `AuditDefaults` (Java) = `application.yml` (`${ENV:default}`,
-  prod included), checked by `AuditPropertiesDefaultsTest`; startup warns outside development when
+  prod included); startup warns outside development when
   values are still on local defaults.
 - 1.0.2 — no empty defaults: Kafka/Eureka default to 146.88.24.113, read URI defaults to the write URI,
   internal API key has a placeholder default (warned outside development), allowed callers `*`,
