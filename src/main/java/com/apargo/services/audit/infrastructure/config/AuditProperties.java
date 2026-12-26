@@ -23,7 +23,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 /**
  * Every {@code audit.*} setting. A missing key (or a whole missing section) falls back to
- * {@link AuditDefaults}, the same values {@code application.yml} uses as {@code ${ENV_VAR:default}};
+ * {@link AuditDefaults} ({@code application.yml} normally sets every key as {@code ${ENV_VAR:default}});
  * the result is then validated at startup. Numbers and flags are boxed so "missing" can be told
  * apart from a configured value.
  */

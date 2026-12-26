@@ -9,7 +9,7 @@ import com.apargo.services.audit.api.context.RequestContext;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 
-/** OpenAPI metadata. Disabled in prod unless API_DOCS_ENABLED=true. */
+/** OpenAPI metadata. Disabled in the prod profile unless SWAGGER_ENABLED=true. */
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfig {
 

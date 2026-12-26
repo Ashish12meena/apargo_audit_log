@@ -5,7 +5,7 @@ import java.util.List;
 import com.apargo.services.audit.common.error.ErrorCode;
 
 /**
- * The platform response wrapper (API standard §4). {@code status} always equals the HTTP
+ * The platform response wrapper, the same in every service. {@code status} always equals the HTTP
  * status, and {@code success} is true only for 2xx.
  */
 public record ApiResponse<T>(

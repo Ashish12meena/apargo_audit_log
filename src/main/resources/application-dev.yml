@@ -1,5 +1,6 @@
-# Local development: MongoDB single-node replica set on localhost, readable logs, debug logging.
-# Kafka and Eureka addresses come from ../platform.env (fallback: application.yml).
+# Local development: readable logs, debug logging, archive files on local disk.
+# This profile does not set the MongoDB address: put AUDIT_MONGO_WRITE_URI in ./.env, or the shared
+# database in application.yml is used. Kafka and Eureka addresses come from ../platform.env.
 audit:
   archiver:
     store:

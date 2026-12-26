@@ -34,7 +34,7 @@ import com.mongodb.client.model.ValidationOptions;
  * index has the same name but a different definition (never silently drops or rebuilds one).
  * <p>
  * Needs a user allowed to create collections and indexes; with {@code audit.mongo.manage-schema=false}
- * a DBA applies the same files with {@code scripts/apply-mongo-schema.js} instead.
+ * a DBA creates the same collections, validators and indexes by hand from those files instead.
  */
 @Component
 @ConditionalOnProperty(prefix = "audit.mongo", name = "manage-schema", havingValue = "true", matchIfMissing = true)

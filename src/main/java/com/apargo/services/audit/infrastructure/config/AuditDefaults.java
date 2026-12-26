@@ -10,9 +10,8 @@ import com.apargo.platform.contract.event.EventTopics;
 import com.apargo.services.audit.common.enums.ArchiveStoreType;
 
 /**
- * The single source of every default. {@link AuditProperties} falls back to these when a key is
- * missing, and {@code application.yml} repeats the same values as {@code ${ENV_VAR:default}};
- * {@code AuditPropertiesDefaultsTest} fails if the two ever differ.
+ * Defaults {@link AuditProperties} falls back to when a key is missing. {@code application.yml} sets
+ * every key as {@code ${ENV_VAR:default}} and wins over these, so change both together.
  */
 public final class AuditDefaults {
 

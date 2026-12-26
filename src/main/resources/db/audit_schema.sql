@@ -2,7 +2,7 @@
 -- Audit service schema: relational reference (MySQL 8.0+)
 --
 -- The service stores its data in MongoDB. The runtime definitions (validators and indexes) are
--- db/mongo/*.json, applied by MongoSchemaInitializer or scripts/apply-mongo-schema.js. This file
+-- db/mongo/*.json, applied at startup by MongoSchemaInitializer. This file
 -- describes the same collections as tables, for documentation, reporting exports and analysis.
 --
 -- Mapping rules

@@ -1,13 +1,13 @@
 # Base configuration. Every value is ${ENV_VAR:default}, so the service starts with no environment
-# variables set. The audit.* defaults equal AuditDefaults.java (AuditPropertiesDefaultsTest checks it);
-# AuditProperties falls back to the same values if a key is removed from this file.
+# variables set. AuditProperties falls back to AuditDefaults.java if an audit.* key is removed from
+# this file; the values here win, so change both together.
 # Profile files: application-dev.yml (local), application-prod.yml (staging/production).
 
 spring:
   application:
-    # Fixed, not read from the environment: it is the Eureka ID other services call (doc 106 §D.2).
+    # Fixed, not read from the environment: it is the Eureka ID other services call.
     name: audit-service
-  # Platform configuration standard (docs/configuration): shared infrastructure addresses come from
+  # The same in every service: shared infrastructure addresses come from
   # ../platform.env, this service's own settings and secrets from ./.env (the later import wins).
   # Real environment variables override both; every ${VAR:default} below still has its default.
   config:

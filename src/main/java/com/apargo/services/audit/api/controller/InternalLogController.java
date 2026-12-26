@@ -25,7 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 /**
  * Service-to-service reads (support and admin tools), behind {@code X-Internal-Api-Key}.
  * {@code X-Org-Id} is optional here and may be {@code 0} (platform-level data); without it a
- * search must be narrowed by trace id.
+ * search must be narrowed by trace id (or actor id, for access logs).
  */
 @RestController
 @ConditionalOnProperty(prefix = "audit.roles", name = "api", havingValue = "true", matchIfMissing = true)
