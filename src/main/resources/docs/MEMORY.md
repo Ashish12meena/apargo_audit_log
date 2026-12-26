@@ -8,7 +8,7 @@ Read this first. It records the current state and the decisions already made.
   collection). The old collection is dev data and is not migrated.
 - Done: audit and access ingestion from Kafka, DLQ, circuit breaker, MongoDB schema/indexes,
   read APIs (public + internal), stats, archiver skeleton with `NONE` / `LOCAL` stores, health,
-  metrics. Tests cover the activity feed and the Eureka login only.
+  metrics. Unit tests, Testcontainers pipeline test.
 - Not done (by decision): cold-storage target (S3/MinIO or Atlas Online Archive), DLQ replay tool,
   daily stats rollups, `activity_events`.
 

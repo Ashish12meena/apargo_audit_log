@@ -49,10 +49,9 @@ curl -s localhost:8070/actuator/health
 ## Build and test
 
 ```bash
-mvn clean verify
+mvn clean verify            # unit tests; no database, broker or Docker needed
+mvn clean verify -Pit       # + pipeline test with real Kafka and MongoDB; needs Docker
 ```
-
-The tests need no database, broker or Docker.
 
 ## Configuration
 
@@ -80,6 +79,7 @@ Others worth knowing:
 | `AUDIT_ROLE_CONSUMER` / `_API` / `_ARCHIVER` | `true` / `true` / `false` | Which parts this instance runs |
 | `AUDIT_ARCHIVE_STORE` | `NONE` | `NONE` never deletes anything, so data is kept for ever; `LOCAL` is for dev/tests |
 | `AUDIT_INTERNAL_ALLOWED_CALLERS` | `*` | Caller names allowed on `/internal/**`; `*` = any caller with the key |
+| `AUDIT_MONGO_SERVER_SELECTION_TIMEOUT` | `5s` | How long an operation waits when no MongoDB server is reachable |
 | `AUDIT_CORS_ALLOWED_ORIGINS` | `CORS_ALLOWED_ORIGINS`, else `*` | Browser origins, comma-separated |
 | `AUDIT_MONGO_MANAGE_SCHEMA` | `true` | Create collections, validators and indexes at startup |
 

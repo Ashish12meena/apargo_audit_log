@@ -6,12 +6,12 @@ import java.util.Set;
 
 import com.apargo.platform.contract.event.EventEnvironments;
 import com.apargo.platform.contract.event.EventSchemaVersion;
-import com.apargo.platform.contract.event.EventTopics;
 import com.apargo.services.audit.common.enums.ArchiveStoreType;
 
 /**
  * Defaults {@link AuditProperties} falls back to when a key is missing. {@code application.yml} sets
- * every key as {@code ${ENV_VAR:default}} and wins over these, so change both together.
+ * every key as {@code ${ENV_VAR:default}} and wins over these; {@code AuditPropertiesDefaultsTest}
+ * fails if the two differ.
  */
 public final class AuditDefaults {
 
@@ -23,9 +23,9 @@ public final class AuditDefaults {
     public static final boolean ROLE_API = true;
     public static final boolean ROLE_ARCHIVER = false;
 
-    // topics (contract defaults)
-    public static final String AUDIT_TOPIC = EventTopics.DEFAULT_AUDIT_TOPIC;
-    public static final String ACCESS_TOPIC = EventTopics.DEFAULT_ACCESS_TOPIC;
+    // topics: the names the platform's producers publish to, not the contract's defaults
+    public static final String AUDIT_TOPIC = "apargo.audit.events";
+    public static final String ACCESS_TOPIC = "apargo.access.events";
     public static final String DLQ_SUFFIX = ".dlq";
 
     // consumer
@@ -49,10 +49,11 @@ public final class AuditDefaults {
     public static final Duration MONGO_WRITE_TIMEOUT = Duration.ofSeconds(10);
     public static final Duration MONGO_QUERY_MAX_TIME = Duration.ofSeconds(3);
     public static final Duration MONGO_MAX_STALENESS = Duration.ofSeconds(90);
+    public static final Duration MONGO_SERVER_SELECTION_TIMEOUT = Duration.ofSeconds(5);
     public static final int MONGO_WRITE_POOL_SIZE = 20;
     public static final int MONGO_READ_POOL_SIZE = 30;
     public static final boolean MONGO_MANAGE_SCHEMA = true;
-    public static final String MONGO_BLOCK_COMPRESSOR = "zstd";
+    public static final String MONGO_BLOCK_COMPRESSOR = "none";
 
     // retention
     public static final int AUDIT_HOT_DAYS = 30;

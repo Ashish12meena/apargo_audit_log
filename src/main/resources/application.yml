@@ -1,6 +1,6 @@
 # Base configuration. Every value is ${ENV_VAR:default}, so the service starts with no environment
 # variables set. AuditProperties falls back to AuditDefaults.java if an audit.* key is removed from
-# this file; the values here win, so change both together.
+# this file; the values here win, and AuditPropertiesDefaultsTest fails if the two differ.
 # Profile files: application-dev.yml (local), application-prod.yml (staging/production).
 
 spring:
@@ -104,6 +104,8 @@ audit:
     write-timeout: ${AUDIT_MONGO_WRITE_TIMEOUT:10s}
     query-max-time: ${AUDIT_MONGO_QUERY_MAX_TIME:3s}
     max-staleness: ${AUDIT_MONGO_MAX_STALENESS:90s}
+    # How long an operation waits for a reachable server before it fails.
+    server-selection-timeout: ${AUDIT_MONGO_SERVER_SELECTION_TIMEOUT:5s}
     write-pool-size: ${AUDIT_MONGO_WRITE_POOL_SIZE:20}
     read-pool-size: ${AUDIT_MONGO_READ_POOL_SIZE:30}
     manage-schema: ${AUDIT_MONGO_MANAGE_SCHEMA:true}

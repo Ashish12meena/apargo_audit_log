@@ -23,6 +23,8 @@ import com.mongodb.client.MongoDatabase;
  *   <li><b>read</b>: {@code secondaryPreferred} with bounded staleness; audit reads tolerate a few
  *       seconds of lag.</li>
  * </ul>
+ * Both give up after {@code server-selection-timeout} when no server is reachable; the driver's own 30 s
+ * would hold API requests and health checks far too long.
  */
 @Configuration(proxyBeanMethods = false)
 public class MongoConfig {
@@ -44,6 +46,8 @@ public class MongoConfig {
                         .withWTimeout(mongo.writeTimeout().toMillis(), TimeUnit.MILLISECONDS))
                 .retryWrites(true)
                 .applyToConnectionPoolSettings(pool -> pool.maxSize(mongo.writePoolSize()))
+                .applyToClusterSettings(cluster -> cluster.serverSelectionTimeout(
+                        mongo.serverSelectionTimeout().toMillis(), TimeUnit.MILLISECONDS))
                 .build();
         return MongoClients.create(settings);
     }
@@ -58,6 +62,8 @@ public class MongoConfig {
                 .readPreference(ReadPreference.secondaryPreferred(mongo.maxStaleness().toMillis(), TimeUnit.MILLISECONDS))
                 .retryReads(true)
                 .applyToConnectionPoolSettings(pool -> pool.maxSize(mongo.readPoolSize()))
+                .applyToClusterSettings(cluster -> cluster.serverSelectionTimeout(
+                        mongo.serverSelectionTimeout().toMillis(), TimeUnit.MILLISECONDS))
                 .build();
         return MongoClients.create(settings);
     }

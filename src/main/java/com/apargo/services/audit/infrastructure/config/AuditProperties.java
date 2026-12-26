@@ -49,7 +49,7 @@ public record AuditProperties(
         roles = value(roles, new Roles(null, null, null));
         topics = value(topics, new Topics(null, null, null));
         consumer = value(consumer, new Consumer(null, null, null, null, null, null, null, null));
-        mongo = value(mongo, new Mongo(null, null, null, null, null, null, null, null, null, null));
+        mongo = value(mongo, new Mongo(null, null, null, null, null, null, null, null, null, null, null));
         retention = value(retention, new Retention(null, null));
         query = value(query, new Query(null, null, null, null, null));
         activity = value(activity, new Activity(null));
@@ -149,6 +149,7 @@ public record AuditProperties(
             Duration writeTimeout,
             Duration queryMaxTime,
             Duration maxStaleness,
+            Duration serverSelectionTimeout,
             @Min(1) Integer writePoolSize,
             @Min(1) Integer readPoolSize,
             Boolean manageSchema,
@@ -164,12 +165,16 @@ public record AuditProperties(
             writeTimeout = value(writeTimeout, MONGO_WRITE_TIMEOUT);
             queryMaxTime = value(queryMaxTime, MONGO_QUERY_MAX_TIME);
             maxStaleness = value(maxStaleness, MONGO_MAX_STALENESS);
+            serverSelectionTimeout = value(serverSelectionTimeout, MONGO_SERVER_SELECTION_TIMEOUT);
             writePoolSize = value(writePoolSize, MONGO_WRITE_POOL_SIZE);
             readPoolSize = value(readPoolSize, MONGO_READ_POOL_SIZE);
             manageSchema = value(manageSchema, MONGO_MANAGE_SCHEMA);
             blockCompressor = text(blockCompressor, MONGO_BLOCK_COMPRESSOR);
             if (maxStaleness.compareTo(MIN_STALENESS) < 0) {
                 throw new IllegalArgumentException("audit.mongo.max-staleness must be at least 90s");
+            }
+            if (serverSelectionTimeout.toMillis() < 1) {
+                throw new IllegalArgumentException("audit.mongo.server-selection-timeout must be positive");
             }
         }
 
