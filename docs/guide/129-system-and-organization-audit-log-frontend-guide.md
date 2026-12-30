@@ -1,6 +1,6 @@
 # Audit log (system and organization)
 
-**For:** the frontend developer. **Status:** ready, not on dev yet. **Date:** 2026-12-30.
+**For:** the frontend developer. **Status:** live on dev. **Date:** 2026-12-30.
 
 | Page | API | Shows | Headers | Who can call it |
 |---|---|---|---|---|
