@@ -65,8 +65,8 @@ final class FilterRules {
      *
      * @param narrowingIds values of the filters that may replace the org scope
      */
-    static void requireScope(Long orgId, String message, String... narrowingIds) {
-        if (orgId != null) {
+    static void requireScope(OrgScope scope, String message, String... narrowingIds) {
+        if (!scope.missing()) {
             return;
         }
         for (String id : narrowingIds) {

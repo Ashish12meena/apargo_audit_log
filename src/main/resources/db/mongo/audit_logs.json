@@ -48,6 +48,11 @@
     { "name": "org_module_time", "key": { "orgId": 1, "module": 1, "occurredAt": -1, "_id": -1 } },
     { "name": "org_failures_time", "key": { "orgId": 1, "status": 1, "occurredAt": -1, "_id": -1 },
       "partialFilterExpression": { "status": "FAILURE" } },
+    { "name": "org_user_time", "key": { "orgId": 1, "actor.type": 1, "occurredAt": -1, "_id": -1 },
+      "partialFilterExpression": { "actor.type": "USER" } },
+    { "name": "all_time", "key": { "occurredAt": -1, "_id": -1 } },
+    { "name": "all_user_time", "key": { "actor.type": 1, "occurredAt": -1, "_id": -1 },
+      "partialFilterExpression": { "actor.type": "USER" } },
     { "name": "trace", "key": { "traceId": 1 } },
     { "name": "archive_scan", "key": { "archiveAt": 1, "_id": 1 } }
   ]

@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.bson.conversions.Bson;
 
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.application.query.PageCursor;
 import com.apargo.services.audit.common.constant.MongoFields;
 import com.mongodb.client.model.Filters;
@@ -36,6 +37,16 @@ final class KeysetQuerySupport {
                 Filters.lt(MongoFields.OCCURRED_AT, occurredAt),
                 Filters.and(Filters.eq(MongoFields.OCCURRED_AT, occurredAt),
                         Filters.lt(MongoFields.ID, cursor.eventId())));
+    }
+
+    /** The organizations of the scope; an empty set matches nothing. */
+    static void addScope(List<Bson> conditions, OrgScope scope) {
+        if (scope.orgIds() == null) {
+            return;
+        }
+        conditions.add(scope.orgIds().size() == 1
+                ? Filters.eq(MongoFields.ORG_ID, scope.orgIds().iterator().next())
+                : Filters.in(MongoFields.ORG_ID, scope.orgIds()));
     }
 
     static void addIfPresent(List<Bson> conditions, String field, Object value) {

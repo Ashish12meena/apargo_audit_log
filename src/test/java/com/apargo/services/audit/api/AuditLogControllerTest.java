@@ -33,6 +33,7 @@ import com.apargo.services.audit.application.query.ActivityFeedService;
 import com.apargo.services.audit.application.query.AuditLogQueryService;
 import com.apargo.services.audit.application.query.AuditStatsService;
 import com.apargo.services.audit.application.query.CursorResult;
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.common.constant.ApiHeaders;
 import com.apargo.services.audit.common.error.ApiException;
 import com.apargo.services.audit.common.error.ErrorCode;
@@ -82,7 +83,7 @@ class AuditLogControllerTest {
 
         ArgumentCaptor<AuditLogFilter> filter = ArgumentCaptor.forClass(AuditLogFilter.class);
         verify(queryService).search(filter.capture(), isNull(), eq(20));
-        assertThat(filter.getValue().orgId()).isEqualTo(1001L);
+        assertThat(filter.getValue().scope()).isEqualTo(OrgScope.of(1001L));
         assertThat(filter.getValue().projectId()).isEqualTo(2001L);
         assertThat(filter.getValue().module()).isEqualTo("TEMPLATE");
     }
@@ -129,7 +130,7 @@ class AuditLogControllerTest {
 
     @Test
     void returnsNotFoundForAnUnknownEvent() throws Exception {
-        when(queryService.get(eq("missing"), eq(1001L), isNull()))
+        when(queryService.get(eq("missing"), eq(OrgScope.of(1001L)), isNull()))
                 .thenThrow(new ApiException(ErrorCode.AUDIT_LOG_NOT_FOUND));
 
         mvc.perform(get(PATH + "/missing").header(ApiHeaders.ORG_ID, "1001"))

@@ -125,7 +125,7 @@ class ActivityFeedServiceTest {
         }
 
         @Override
-        public Optional<AuditLog> findById(String eventId, Long orgId) {
+        public Optional<AuditLog> findById(String eventId, OrgScope scope) {
             throw new UnsupportedOperationException();
         }
 

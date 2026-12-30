@@ -16,7 +16,7 @@ import com.apargo.services.audit.common.error.ApiException;
 import com.apargo.services.audit.common.error.FieldErrorCode;
 import com.apargo.services.audit.common.response.FieldError;
 
-/** Grouped audit counts for dashboards, always scoped to one organization and a bounded range. */
+/** Grouped audit counts for dashboards, always over a bounded range. */
 public final class AuditStatsService {
 
     public static final int MAX_GROUP_BY = 2;
@@ -33,7 +33,8 @@ public final class AuditStatsService {
         this.clock = Objects.requireNonNull(clock);
     }
 
-    public StatsResult stats(long orgId, Long projectId, Instant from, Instant to, String groupBy, String bucket) {
+    public StatsResult stats(OrgScope scope, Long projectId, Instant from, Instant to, String groupBy,
+                             String bucket) {
         List<FieldError> errors = new ArrayList<>();
         List<StatsDimension> dimensions = parseGroupBy(groupBy, errors);
         TimeBucket timeBucket = parseBucket(bucket, errors);
@@ -42,7 +43,7 @@ public final class AuditStatsService {
         }
         TimeRange range = TimeRange.resolve(from, to, clock.instant(), settings);
 
-        StatsQuery query = new StatsQuery(orgId, projectId, range.from(), range.to(), dimensions, timeBucket);
+        StatsQuery query = new StatsQuery(scope, projectId, range.from(), range.to(), dimensions, timeBucket);
         List<StatsRow> rows = reader.stats(query, settings.maxStatsBuckets() + 1);
         boolean truncated = rows.size() > settings.maxStatsBuckets();
         if (truncated) {

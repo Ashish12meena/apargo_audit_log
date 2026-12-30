@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.apargo.services.audit.application.query.ActivityQuery;
 import com.apargo.services.audit.application.query.AuditLogFilter;
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.application.query.PageCursor;
 import com.apargo.services.audit.application.query.Slice;
 import com.apargo.services.audit.application.query.StatsQuery;
@@ -19,8 +20,7 @@ public interface AuditLogReader {
     /** Newest successful events of one project whose type is in {@code query.eventTypes()}. */
     Slice<AuditLog> recentActivity(ActivityQuery query, PageCursor after, int limit);
 
-    /** @param orgId tenant scope, or {@code null} for an unscoped (internal) lookup */
-    Optional<AuditLog> findById(String eventId, Long orgId);
+    Optional<AuditLog> findById(String eventId, OrgScope scope);
 
     List<StatsRow> stats(StatsQuery query, int maxRows);
 }

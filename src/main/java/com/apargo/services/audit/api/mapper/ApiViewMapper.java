@@ -1,5 +1,6 @@
 package com.apargo.services.audit.api.mapper;
 
+import com.apargo.platform.contract.audit.AuditErrorDto;
 import com.apargo.services.audit.api.response.AccessLogView;
 import com.apargo.services.audit.api.response.ActivityItemView;
 import com.apargo.services.audit.api.response.AuditLogView;
@@ -18,9 +19,20 @@ public final class ApiViewMapper {
     }
 
     public static AuditLogView toView(AuditLog log) {
+        return toView(log, log.error());
+    }
+
+    /** Without {@code error.details}: they name Java classes and source lines, for support only. */
+    public static AuditLogView toOrganizationView(AuditLog log) {
+        AuditErrorDto error = log.error();
+        return toView(log, error == null ? null
+                : new AuditErrorDto(error.category(), error.code(), error.message(), null, error.reference()));
+    }
+
+    private static AuditLogView toView(AuditLog log, AuditErrorDto error) {
         return new AuditLogView(log.eventId(), log.schemaVersion(), log.sourceService(), log.module(),
                 log.eventType(), log.status(), log.orgId(), log.projectId(), log.actor(), log.entity(),
-                log.changes(), log.metadata(), log.error(), log.channel(), log.requestId(), log.traceId(),
+                log.changes(), log.metadata(), error, log.channel(), log.requestId(), log.traceId(),
                 log.ip(), log.userAgent(), log.occurredAt(), log.recordedAt());
     }
 
@@ -33,6 +45,11 @@ public final class ApiViewMapper {
 
     public static CursorPage<AuditLogView> toAuditPage(CursorResult<AuditLog> result) {
         return CursorPage.of(result.items().stream().map(ApiViewMapper::toView).toList(), result.size(),
+                result.nextCursor());
+    }
+
+    public static CursorPage<AuditLogView> toOrganizationAuditPage(CursorResult<AuditLog> result) {
+        return CursorPage.of(result.items().stream().map(ApiViewMapper::toOrganizationView).toList(), result.size(),
                 result.nextCursor());
     }
 

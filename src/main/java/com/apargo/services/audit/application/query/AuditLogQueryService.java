@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import com.apargo.platform.contract.audit.AuditChannel;
 import com.apargo.platform.contract.audit.AuditEventStatus;
 import com.apargo.platform.contract.event.EventIds;
+import com.apargo.platform.contract.identity.ActorType;
 import com.apargo.services.audit.application.port.out.AuditLogReader;
 import com.apargo.services.audit.common.error.ApiException;
 import com.apargo.services.audit.common.error.ErrorCode;
@@ -18,6 +19,7 @@ import com.apargo.services.audit.domain.model.AuditLog;
 public final class AuditLogQueryService {
 
     private static final Set<String> STATUSES = names(AuditEventStatus.values());
+    private static final Set<String> ACTOR_TYPES = names(ActorType.values());
     private static final Set<String> CHANNELS = names(AuditChannel.values());
 
     private final AuditLogReader reader;
@@ -31,12 +33,13 @@ public final class AuditLogQueryService {
     }
 
     public CursorResult<AuditLog> search(AuditLogFilter filter, String cursor, Integer size) {
-        FilterRules.requireScope(filter.orgId(), "X-Org-Id is required unless searching by trace id", filter.traceId());
+        FilterRules.requireScope(filter.scope(), "X-Org-Id is required unless searching by trace id", filter.traceId());
         new FilterRules()
                 .upperSnake("module", filter.module())
                 .upperSnake("eventType", filter.eventType())
                 .oneOf("status", filter.status(), STATUSES)
                 .oneOf("channel", filter.channel(), CHANNELS)
+                .oneOf("actorType", filter.actorType(), ACTOR_TYPES)
                 .maxLength("actorId", filter.actorId())
                 .upperSnake("entityType", filter.entityType())
                 .maxLength("entityId", filter.entityId())
@@ -55,14 +58,14 @@ public final class AuditLogQueryService {
     }
 
     /**
-     * @param orgId     tenant scope; {@code null} only for internal callers
-     * @param projectId project scope from {@code X-Project-Id}; a log of another project is "not found"
+     * @param scope     the organizations the caller may read
+     * @param projectId project scope from {@code X-Project-Id}, or {@code null}; a log of another project is "not found"
      */
-    public AuditLog get(String eventId, Long orgId, Long projectId) {
+    public AuditLog get(String eventId, OrgScope scope, Long projectId) {
         if (!EventIds.isUuidV7(eventId)) {
             throw new ApiException(ErrorCode.AUDIT_LOG_NOT_FOUND);
         }
-        return reader.findById(eventId, orgId)
+        return reader.findById(eventId, scope)
                 .filter(log -> projectId == null || projectId.equals(log.projectId()))
                 .orElseThrow(() -> new ApiException(ErrorCode.AUDIT_LOG_NOT_FOUND));
     }

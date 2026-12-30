@@ -16,6 +16,7 @@ import com.apargo.platform.contract.audit.AuditEventStatus;
 import com.apargo.services.audit.application.port.out.AuditLogReader;
 import com.apargo.services.audit.application.query.ActivityQuery;
 import com.apargo.services.audit.application.query.AuditLogFilter;
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.application.query.PageCursor;
 import com.apargo.services.audit.application.query.Slice;
 import com.apargo.services.audit.application.query.StatsQuery;
@@ -53,11 +54,12 @@ public class MongoAuditLogReader implements AuditLogReader {
     @Override
     public Slice<AuditLog> search(AuditLogFilter filter, PageCursor after, int limit) {
         List<Bson> conditions = new ArrayList<>();
-        KeysetQuerySupport.addIfPresent(conditions, MongoFields.ORG_ID, filter.orgId());
+        KeysetQuerySupport.addScope(conditions, filter.scope());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.PROJECT_ID, filter.projectId());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.MODULE, filter.module());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.EVENT_TYPE, filter.eventType());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.STATUS, filter.status());
+        KeysetQuerySupport.addIfPresent(conditions, MongoFields.ACTOR_TYPE, filter.actorType());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.ACTOR_ID, filter.actorId());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.ENTITY_TYPE, filter.entityType());
         KeysetQuerySupport.addIfPresent(conditions, MongoFields.ENTITY_ID, filter.entityId());
@@ -108,10 +110,10 @@ public class MongoAuditLogReader implements AuditLogReader {
     }
 
     @Override
-    public Optional<AuditLog> findById(String eventId, Long orgId) {
+    public Optional<AuditLog> findById(String eventId, OrgScope scope) {
         List<Bson> conditions = new ArrayList<>();
         conditions.add(Filters.eq(MongoFields.ID, eventId));
-        KeysetQuerySupport.addIfPresent(conditions, MongoFields.ORG_ID, orgId);
+        KeysetQuerySupport.addScope(conditions, scope);
         Document document = MongoErrorClassifier.read("audit log lookup", () -> collection
                 .find(Filters.and(conditions))
                 .maxTime(maxTimeMs, TimeUnit.MILLISECONDS)
@@ -122,7 +124,7 @@ public class MongoAuditLogReader implements AuditLogReader {
     @Override
     public List<StatsRow> stats(StatsQuery query, int maxRows) {
         List<Bson> match = new ArrayList<>();
-        match.add(Filters.eq(MongoFields.ORG_ID, query.orgId()));
+        KeysetQuerySupport.addScope(match, query.scope());
         KeysetQuerySupport.addIfPresent(match, MongoFields.PROJECT_ID, query.projectId());
         match.add(KeysetQuerySupport.timeRange(query.from(), query.to()));
 
@@ -172,6 +174,7 @@ public class MongoAuditLogReader implements AuditLogReader {
             case SOURCE_SERVICE -> MongoFields.SOURCE_SERVICE;
             case ACTOR_TYPE -> MongoFields.ACTOR_TYPE;
             case PROJECT_ID -> MongoFields.PROJECT_ID;
+            case ORG_ID -> MongoFields.ORG_ID;
         };
     }
 }

@@ -15,6 +15,7 @@ import com.apargo.services.audit.api.response.AccessLogView;
 import com.apargo.services.audit.api.response.AuditLogView;
 import com.apargo.services.audit.application.query.AccessLogQueryService;
 import com.apargo.services.audit.application.query.AuditLogQueryService;
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.common.constant.ApiPaths;
 import com.apargo.services.audit.common.response.ApiResponse;
 import com.apargo.services.audit.common.response.CursorPage;
@@ -59,7 +60,7 @@ public class InternalLogController {
     @GetMapping(path = ApiPaths.INTERNAL_AUDIT_LOGS + ApiPaths.BY_EVENT_ID, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Get one audit log of any organization")
     public ApiResponse<AuditLogView> getAudit(RequestContext context, @PathVariable String eventId) {
-        var log = auditQueryService.get(eventId, context.orgId(), context.projectId());
+        var log = auditQueryService.get(eventId, OrgScope.of(context.orgId()), context.projectId());
         return ApiResponse.ok(ApiViewMapper.toView(log), "Audit log fetched successfully");
     }
 

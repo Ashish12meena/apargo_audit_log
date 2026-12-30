@@ -25,7 +25,8 @@
 
 ## API
 
-9. Tenant scope comes only from `X-Org-Id` / `X-Project-Id`, never from parameters or bodies.
+9. Tenant scope comes only from `X-Org-Id` / `X-Org-Ids` / `X-Project-Id`, never from parameters or bodies;
+   on the organization routes a parameter may only narrow it. Only `/api/v1/system/**` has no tenant scope.
 10. Every response uses `ApiResponse`; every error goes through `GlobalExceptionHandler` (or
     `ErrorResponseWriter` in filters). Error codes live in `ErrorCode`.
 11. Every list query is time-bounded, cursor-paged and served by an index; every read sets `maxTimeMS`.

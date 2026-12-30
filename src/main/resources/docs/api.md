@@ -33,6 +33,7 @@ of origins to restrict it. `X-Request-Id` is exposed to browsers.
 | `entityId` | requires `entityType` |
 | `status` | `SUCCESS` \| `FAILURE` |
 | `channel` | `WEB` \| `API` \| `MOBILE` \| `WORKER` |
+| `actorType` | `USER` \| `SERVICE` \| `SYSTEM` |
 | `actorId`, `sourceService`, `errorCode` | exact match |
 | `traceId` | 32 lowercase hex |
 | `from`, `to` | ISO-8601; default last 7 days; range ≤ 31 days; `from` inclusive, `to` exclusive |
@@ -73,7 +74,7 @@ One audit log of the caller's organization (and project, if `X-Project-Id` is se
 
 | Parameter | Notes |
 |---|---|
-| `groupBy` | **required**, 1–2 of `module`, `eventType`, `status`, `channel`, `sourceService`, `actorType`, `projectId` |
+| `groupBy` | **required**, 1–2 of `module`, `eventType`, `status`, `channel`, `sourceService`, `actorType`, `projectId`, `orgId` |
 | `bucket` | optional `hour` \| `day` (UTC) |
 | `from`, `to` | as above |
 
@@ -110,6 +111,20 @@ Dashboard Recent Activity feed of one project. **`X-Project-Id` is required** (4
 }
 ```
 
+### `GET /api/v1/org/audit-logs`, `/stats`, `/{eventId}`
+
+The same three reads over every project of the caller's organizations: `X-Org-Ids` (comma-separated, an
+organization with its children) when the gateway sends it, otherwise `X-Org-Id`. `X-Project-Id` is ignored.
+
+- Extra parameters on the list and `/stats`: `organizationId`, `projectId`. One outside the caller's
+  organizations gives no items, not an error.
+- `error.details` is left out: it names Java classes and source lines.
+
+### `GET /api/v1/system/audit-logs`, `/stats`, `/{eventId}`
+
+The same over every organization, including platform-level events (`orgId` 0). Reads no tenant header; the
+gateway lets in only system users. Same extra parameters; `organizationId=0` gives only platform-level events.
+
 ### `GET /api/v1/access-logs`, `GET /api/v1/access-logs/{eventId}`
 
 Filters: `eventType`, `status`, `actorId`, `traceId`, `from`, `to`, `size`, `cursor`.
@@ -131,7 +146,7 @@ Filters: `eventType`, `status`, `actorId`, `traceId`, `from`, `to`, `size`, `cur
 |---|---|---|
 | 400 | `BAD_REQUEST` | missing/invalid `X-Org-Id`, `X-Project-Id`, `X-User-Id`; unscoped internal search |
 | 401 | `UNAUTHENTICATED` | internal route without a valid API key |
-| 403 | `FORBIDDEN` | `X-Org-Id: 0` on a public route; caller not in the allow-list |
+| 403 | `FORBIDDEN` | `X-Org-Id: 0` on a project or organization route; caller not in the allow-list |
 | 404 | `NOT_FOUND`, `AUDIT_LOG_NOT_FOUND`, `ACCESS_LOG_NOT_FOUND` | unknown route or id |
 | 405 | `METHOD_NOT_ALLOWED` | only `GET` is supported |
 | 422 | `VALIDATION_FAILED` | invalid parameter; `errors[]` lists `field`, `code`, `message` |

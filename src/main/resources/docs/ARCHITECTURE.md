@@ -82,7 +82,7 @@ indexes), applied at startup by `MongoSchemaInitializer`.
 ```
 
 Indexes: `org_time`, `org_project_time`, `org_project_type_time` (activity feed), `org_entity_time`, `org_actor_time`, `org_module_time`,
-`org_failures_time` (partial: FAILURE), `trace`, `archive_scan`. Timeline indexes end in
+`org_failures_time` (partial: FAILURE), `org_user_time` and `all_user_time` (partial: actor USER), `all_time` (system routes), `trace`, `archive_scan`. Timeline indexes end in
 `occurredAt:-1, _id:-1`, the keyset-pagination sort.
 
 ### access_logs (every `AccessEventDto` field + optional schema-doc fields)
@@ -126,7 +126,8 @@ Both give up after 5 s (`server-selection-timeout`) when no server is reachable.
 
 ## 6. Read path
 
-Tenant scope comes only from headers (`X-Org-Id`, `X-Project-Id`). Lists use cursor paging
+Tenant scope comes only from headers (`X-Org-Id`, `X-Org-Ids`, `X-Project-Id`); on `/api/v1/org/**` parameters
+only narrow it. `/api/v1/system/**` reads every organization: the gateway checks who may call it. Lists use cursor paging
 (newest first), a bounded time range (default 7 d, max 31 d), no total counts. Internal routes
 (`/internal/**`, API key) can read any organization, including platform-level data (`orgId 0`);
 without `X-Org-Id` they must be narrowed by trace id (or actor id for access logs).

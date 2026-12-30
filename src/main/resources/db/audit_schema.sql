@@ -65,6 +65,9 @@ CREATE TABLE audit_logs (
     KEY org_actor_time    (orgId, actorId, occurredAt DESC, eventId DESC),
     KEY org_module_time   (orgId, module, occurredAt DESC, eventId DESC),
     KEY org_failures_time (orgId, status, occurredAt DESC, eventId DESC)               COMMENT 'Mongo: partial, status = FAILURE',
+    KEY org_user_time     (orgId, actorType, occurredAt DESC, eventId DESC)            COMMENT 'Mongo: partial, actor.type = USER',
+    KEY all_time          (occurredAt DESC, eventId DESC)                              COMMENT 'system audit log',
+    KEY all_user_time     (actorType, occurredAt DESC, eventId DESC)                   COMMENT 'Mongo: partial, actor.type = USER; system audit log',
     KEY trace             (traceId),
     KEY archive_scan      (archiveAt, eventId),
 

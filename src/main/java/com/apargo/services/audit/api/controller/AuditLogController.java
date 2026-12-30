@@ -19,6 +19,7 @@ import com.apargo.services.audit.api.response.AuditStatsView;
 import com.apargo.services.audit.application.query.ActivityFeedService;
 import com.apargo.services.audit.application.query.AuditLogQueryService;
 import com.apargo.services.audit.application.query.AuditStatsService;
+import com.apargo.services.audit.application.query.OrgScope;
 import com.apargo.services.audit.common.constant.ApiPaths;
 import com.apargo.services.audit.common.response.ApiResponse;
 import com.apargo.services.audit.common.response.CursorPage;
@@ -58,7 +59,7 @@ public class AuditLogController {
     @GetMapping(ApiPaths.STATS)
     @Operation(summary = "Grouped audit counts for a time range")
     public ApiResponse<AuditStatsView> stats(RequestContext context, @ParameterObject AuditStatsParams params) {
-        var result = statsService.stats(context.orgId(), context.projectId(), params.from(), params.to(),
+        var result = statsService.stats(OrgScope.of(context.orgId()), context.projectId(), params.from(), params.to(),
                 params.groupBy(), params.bucket());
         return ApiResponse.ok(ApiViewMapper.toView(result), "Audit stats fetched successfully");
     }
@@ -76,7 +77,7 @@ public class AuditLogController {
     @GetMapping(ApiPaths.BY_EVENT_ID)
     @Operation(summary = "Get one audit log")
     public ApiResponse<AuditLogView> get(RequestContext context, @PathVariable String eventId) {
-        var log = queryService.get(eventId, context.orgId(), context.projectId());
+        var log = queryService.get(eventId, OrgScope.of(context.orgId()), context.projectId());
         return ApiResponse.ok(ApiViewMapper.toView(log), "Audit log fetched successfully");
     }
 }

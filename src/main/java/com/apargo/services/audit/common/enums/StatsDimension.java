@@ -12,7 +12,8 @@ public enum StatsDimension {
     CHANNEL("channel"),
     SOURCE_SERVICE("sourceService"),
     ACTOR_TYPE("actorType"),
-    PROJECT_ID("projectId");
+    PROJECT_ID("projectId"),
+    ORG_ID("orgId");
 
     private final String apiName;
 

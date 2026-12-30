@@ -23,7 +23,7 @@ public final class AccessLogQueryService {
     }
 
     public CursorResult<AccessLog> search(AccessLogFilter filter, String cursor, Integer size) {
-        FilterRules.requireScope(filter.orgId(), "X-Org-Id is required unless searching by trace id or actor id",
+        FilterRules.requireScope(OrgScope.of(filter.orgId()), "X-Org-Id is required unless searching by trace id or actor id",
                 filter.traceId(), filter.actorId());
         new FilterRules()
                 .upperSnake("eventType", filter.eventType())

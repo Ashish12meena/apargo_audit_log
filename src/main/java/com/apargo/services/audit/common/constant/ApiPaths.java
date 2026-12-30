@@ -7,6 +7,10 @@ public final class ApiPaths {
     public static final String INTERNAL_PREFIX = "/internal/";
 
     public static final String AUDIT_LOGS = "/api/v1/audit-logs";
+    /** All projects of the caller's organizations. */
+    public static final String ORG_AUDIT_LOGS = "/api/v1/org/audit-logs";
+    /** Every organization: no tenant headers. The gateway routes it for system users only. */
+    public static final String SYSTEM_AUDIT_LOGS = "/api/v1/system/audit-logs";
     public static final String ACCESS_LOGS = "/api/v1/access-logs";
     public static final String INTERNAL_AUDIT_LOGS = "/internal/v1/audit-logs";
     public static final String INTERNAL_ACCESS_LOGS = "/internal/v1/access-logs";
